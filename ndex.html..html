@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Moliyaviy Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:system-ui, sans-serif;
+      background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    }
+    .card{
+      background:#fff;
+      width:100%;
+      max-width:650px;
+      border-radius:20px;
+      padding:24px;
+      box-shadow:0 20px 40px rgba(0,0,0,.2);
+      animation:fade .4s ease;
+    }
+    h2{font-size:20px;margin-bottom:16px}
+    .btn{
+      width:100%;
+      padding:14px;
+      margin-bottom:10px;
+      border:0;
+      border-radius:12px;
+      background:#f3f4f6;
+      text-align:left;
+      cursor:pointer;
+      transition:.2s;
+      font-size:15px;
+    }
+    .btn:hover{
+      background:#e5e7eb;
+      transform:translateX(4px);
+    }
+    .result{text-align:center}
+    .progress{
+      margin-bottom:12px;
+      font-size:14px;
+      color:#555;
+    }
+    @keyframes fade{
+      from{opacity:0;transform:translateY(10px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="app"></div>
+
+<script>
+const questions = [
+ {q:"1. Besh yildan keyin qancha pulingiz bo‘lishini xohlaysiz?",a:[
+  "a. $100,000 dan $249,999 gacha",
+  "b. $250,000 dan $499,999 gacha",
+  "c. $500,000 dan $4,999,999 gacha",
+  "d. $5 million yoki undan ko‘p"]},
+ {q:"2. Moliyaviy orzuingiz nima?",a:[
+  "a. Lotereyada yutish",
+  "b. Yaxshi ish va barqarorlik",
+  "c. O‘z uyimga ega bo‘lish",
+  "d. Passiv daromad va investitsiya"]},
+ {q:"3. Moliyaviy holatingiz qanday?",a:[
+  "a. Juda mamnunman",
+  "b. Qisman mamnunman",
+  "c. Mamnun emasman",
+  "d. Umuman qoniqarsiz"]},
+ {q:"4. Boylik ustida kuniga qancha vaqt ishlaysiz?",a:[
+  "a. 30 daqiqadan kam",
+  "b. 30–60 daqiqa",
+  "c. 1–2 soat",
+  "d. 2 soatdan ko‘p"]},
+ {q:"5. Ta’lim va treninglarga qancha sarflaysiz?",a:[
+  "a. $100 dan kam",
+  "b. $100–$499",
+  "c. $500–$1,199",
+  "d. $1,200 dan ko‘p"]},
+ {q:"6. Qiyin muammo bo‘lsa nima qilasiz?",a:[
+  "a. E’tiborsiz qoldiraman",
+  "b. Shikoyat qilaman",
+  "c. Boshqalarga topshiraman",
+  "d. Yechim topguncha o‘ylayman"]},
+ {q:"7. Ishga munosabatingiz?",a:[
+  "a. Yomon ko‘raman",
+  "b. Qarshi emasman",
+  "c. Pul uchun ishlayman",
+  "d. Juda yaxshi ko‘raman"]},
+ {q:"8. Daromad yo‘qolsa nima qilasiz?",a:[
+  "a. Yordam kutaman",
+  "b. Qayta o‘qiyman",
+  "c. Yangi ish topaman",
+  "d. O‘z biznesimni boshlayman"]},
+ {q:"9. Energiya darajangiz?",a:[
+  "a. Zo‘rg‘a yetadi",
+  "b. Tez charchayman",
+  "c. 8 soat ishlay olaman",
+  "d. Umuman charchamayman"]},
+ {q:"10. Qila olmaysan deyishsa?",a:[
+  "a. Taslim bo‘laman",
+  "b. Jahlim chiqadi",
+  "c. Yana urinaman",
+  "d. To‘xtamayman"]},
+ {q:"11. Qaror qabul qilishda?",a:[
+  "a. Chalg‘iyman",
+  "b. Boshqalardan so‘rayman",
+  "c. Mantiqan tahlil qilaman",
+  "d. Ichki sezgimga ishonaman"]},
+ {q:"12. Odamlar bilan ishlash uslubingiz?",a:[
+  "a. Hamma yaxshi deb ishonaman",
+  "b. O‘sadiganlarni tanlayman",
+  "c. Eng yaxshilarni yollayman",
+  "d. Nazorat qilib turaman"]},
+ {q:"13. Kimdir obro‘yingizga zarar yetkazsa?",a:[
+  "a. Tushkun bo‘laman",
+  "b. E’tibor bermayman",
+  "c. Yuzma-yuz gaplashaman",
+  "d. Kuchli javob beraman"]},
+ {q:"14. Omad kelib turganda?",a:[
+  "a. Ta’tilga chiqaman",
+  "b. Holatni saqlayman",
+  "c. Yangi yo‘nalish boshlayman",
+  "d. Kengaytiraman"]},
+ {q:"15. Nikohning moliyaviy tomoni?",a:[
+  "a. Hech qachon ajrashmaymiz",
+  "b. Hammasi tinch tugaydi",
+  "c. Ehtimol bor",
+  "d. Nikoh shartnomasi bor"]}
+];
+
+let step=0, score=0;
+const app=document.getElementById("app");
+
+function render(){
+ const q=questions[step];
+ app.innerHTML=`
+  <div class="progress">${step+1} / ${questions.length}</div>
+  <h2>${q.q}</h2>
+  ${q.a.map((x,i)=>`<button class="btn" onclick="ans(${i})">${x}</button>`).join("")}
+ `;
+}
+function ans(i){
+ score+=i+1; // a=1 b=2 c=3 d=4
+ step++;
+ if(step<questions.length) render();
+ else result();
+}
+function result(){
+ const max=questions.length*4;
+ let text="";
+ if(score<=max*0.25) text="🅰️ A: Barqarorlikni tanlaysiz";
+ else if(score<=max*0.5) text="🅱️ B: Ehtiyotkor o‘sish";
+ else if(score<=max*0.75) text="🅲 C: Katta maqsadlar";
+ else text="🅳 D: Tadbirkor fikrlash";
+ app.innerHTML=`
+  <div class="result">
+   <h2>Natija</h2>
+   <p><b>Umumiy ball:</b> ${score}</p>
+   <p>${text}</p>
+  </div>
+ `;
+}
+render();
+</script>
+
+</body>
+</html>
